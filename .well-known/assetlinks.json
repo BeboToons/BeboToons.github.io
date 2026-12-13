@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.solom.tamaneena",
+    "sha256_cert_fingerprints": ["D0:30:1B:45:04:B3:37:A5:A6:4B:E0:8C:CD:A4:63:90:5A:6C:D7:FE:46:65:A4:DD:21:1A:06:DC:1D:B4:F8:47"]
+  }
+}]
