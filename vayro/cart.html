@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=277a9731-4ead-467e-980d-badc64db1f47
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VAYRO — Quiet clothes, made in Egypt</title>
+<meta name="description" content="VAYRO is a small Egyptian label making heavy cotton tees, hoodies and outerwear in short runs. Free delivery over EGP 3,000. Cash on delivery.">
+<meta name="theme-color" content="#f6f2eb">
+<meta property="og:title" content="VAYRO — Quiet clothes, made in Egypt">
+<meta property="og:description" content="Heavy cotton, honest cuts, made in small runs in Egypt.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="hero.webp">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css?v=2">
+</head>
+<body>
+
+<a class="skip" href="#app" data-i18n="common.skip">Skip to content</a>
+
+<!-- ============ Header ============ -->
+<header class="header" id="header">
+  <div class="header__inner">
+    <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu">
+      <span></span><span></span><span></span>
+    </button>
+    <a href="./" class="brand" data-link>VAYRO</a>
+    <nav class="header__nav" aria-label="Primary">
+      <a href="collection.html" data-link data-i18n="nav.collection">Collection</a>
+      <a href="about.html" data-link data-i18n="nav.about">About</a>
+      <a href="shipping.html" data-link data-i18n="nav.shipping">Shipping</a>
+      <a href="returns.html" data-link data-i18n="nav.returns">Returns</a>
+    </nav>
+    <div class="header__actions">
+      <button class="icon-btn lang-btn" id="langBtn" aria-label="Switch language">العربية</button>
+      <button class="icon-btn" id="bagBtn" aria-label="Open bag" aria-controls="drawer">
+        <span data-i18n="nav.cart">Bag</span>
+        <span class="cart-count" id="cartCount" data-empty="true">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ Mobile menu ============ -->
+<div class="menu" id="menu" aria-hidden="true">
+  <nav class="menu__links" aria-label="Mobile">
+    <a href="collection.html" data-link><span data-i18n="nav.collection">Collection</span><small id="menuCatCount">11</small></a>
+    <a href="about.html" data-link><span data-i18n="nav.about">About</span><small>VAYRO</small></a>
+    <a href="shipping.html" data-link><span data-i18n="nav.shipping">Shipping</span><small>EG</small></a>
+    <a href="returns.html" data-link><span data-i18n="nav.returns">Returns</span><small>14</small></a>
+    <a href="cart.html" data-link><span data-i18n="cart.title">Your bag</span><small id="menuCount">0</small></a>
+  </nav>
+  <div class="menu__foot">
+    <p data-i18n="footer.tagline">Quiet clothes, made in small runs in Egypt.</p>
+    <p style="margin-top:10px">Cairo · Egypt</p>
+  </div>
+</div>
+
+<!-- ============ App ============ -->
+<main id="app" tabindex="-1"><noscript><p style="padding:120px 20px;text-align:center">VAYRO needs JavaScript to show the shop. Please enable it, or write to hello@vayro.studio.</p></noscript></main>
+
+<!-- ============ Footer ============ -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <div class="brand">VAYRO</div>
+        <p data-i18n="footer.tagline">Quiet clothes, made in small runs in Egypt.</p>
+      </div>
+      <div>
+        <h3 data-i18n="footer.shop">Shop</h3>
+        <ul>
+          <li><a href="collection.html" data-link data-i18n="nav.collection">Collection</a></li>
+          <li><a href="collection.html?category=tees" data-link data-i18n="nav.shop">Shop</a></li>
+          <li><a href="cart.html" data-link data-i18n="nav.cart">Bag</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 data-i18n="footer.help">Help</h3>
+        <ul>
+          <li><a href="shipping.html" data-link data-i18n="nav.shipping">Shipping</a></li>
+          <li><a href="returns.html" data-link data-i18n="nav.returns">Returns</a></li>
+          <li><a href="about.html" data-link data-i18n="nav.about">About</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 data-i18n="footer.contact">Contact</h3>
+        <ul>
+          <li><a href="#" id="footWa">WhatsApp</a></li>
+          <li><a href="#" id="footMail">hello@vayro.studio</a></li>
+          <li><a href="#" id="footIg" target="_blank" rel="noopener">Instagram</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__word" aria-hidden="true">VAYRO</div>
+    <div class="footer__bottom">
+      <span id="footRights">© 2026 VAYRO. All rights reserved.</span>
+      <span data-i18n="footer.made">Made in Egypt</span>
+      <button class="lang-btn" id="langBtn2" style="color:inherit;border-color:rgba(246,242,235,.3)">العربية</button>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ Cart drawer ============ -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Bag">
+  <div class="drawer__head">
+    <h2 data-i18n="cart.title">Your bag</h2>
+    <button class="icon-btn" id="drawerClose" aria-label="Close">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
+  </div>
+  <div class="drawer__body" id="drawerBody"></div>
+  <div class="drawer__foot" id="drawerFoot"></div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js?v=2"></script>
+<script src="i18n.js?v=2"></script>
+<script src="app.js?v=2"></script>
+</body>
+</html>
