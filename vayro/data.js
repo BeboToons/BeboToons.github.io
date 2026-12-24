@@ -39,7 +39,7 @@ window.VAYRO_DATA = {
     // Leave it EMPTY ('') and the order page still builds the full summary and
     // opens WhatsApp's share sheet so you can pick any chat yourself.
     // Fill it in, e.g. '201012345678', and every order goes straight to you.
-    whatsappNumber: '',
+    whatsappNumber: '201019331476',
     email: 'hello@vayro.studio',
     instagram: 'https://instagram.com/'
   },
