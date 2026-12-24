@@ -8,6 +8,16 @@
 
   var D = window.VAYRO_DATA;
   var I18N = window.VAYRO_I18N;
+
+  /* ---- Supabase (live catalogue). Empty url = static data.js only. ---- */
+  var SUPA = {
+    url: 'https://jzguzcjprkpnhydefcvz.supabase.co',
+    anonKey: 'sb_publishable_7-6SftXipXDwlrQQa5b59Q_heuctIXy'
+  };
+  /* Pieces in data.js are sample pieces: every one of them is an enquiry. */
+  (D.products || []).forEach(function (p) { if (p.demo === undefined) p.demo = true; });
+  var SUPA_TIMEOUT = 3000;
+  var LIVE_TIMEOUT = 6000;
   var app = document.getElementById('app');
   var header = document.getElementById('header');
   var menu = document.getElementById('menu');
@@ -91,7 +101,7 @@
     return sub >= D.freeShippingOver ? 0 : D.shippingFlat;
   }
   function waLink(text) {
-    var num = (D.brand.whatsappNumber || '').replace(/[^0-9]/g, '');
+    var num = (D.brand.whatsappNumber || '201019331476').replace(/[^0-9]/g, '');
     return 'https://wa.me/' + num + '?text=' + encodeURIComponent(text);
   }
 
@@ -210,7 +220,8 @@
     if (path === '/index.html') path = '/';
     else if (path.endsWith('.html')) {
       var file = path.slice(1, -5);
-      if (bySlug(file)) path = '/product/' + file;
+      if (file === 'product') path = '/product';
+      else if (bySlug(file)) path = '/product/' + file;
       else path = '/' + file;
     }
     return { path: path, params: new URLSearchParams(location.search) };
@@ -325,13 +336,13 @@
     var tag = p.compareAt
       ? '<span class="card__tag card__tag--sale">' + esc(t('product.sale')) + '</span>'
       : (p.isNew ? '<span class="card__tag">' + esc(t('product.new')) + '</span>' : '');
-    return '<a class="card" href="' + p.slug + '.html" data-link' + (extra || '') + '>' +
+    return '<a class="card" href="product.html?slug=' + encodeURIComponent(p.slug) + '" data-link' + (extra || '') + '>' +
       '<div class="card__media">' + tag +
         '<img src="' + p.image + '" alt="' + esc(L(p, 'imageAlt')) + '" loading="lazy" decoding="async">' +
       '</div>' +
       '<div class="card__body">' +
         '<div>' +
-          '<div class="card__cat">' + esc(catName(p.category)) + '</div>' +
+          '<div class="card__cat">' + esc(catName(p.category)) + (p.demo ? '<span style="display:inline-block;margin-inline-start:6px;padding:0 6px;border:1px solid rgba(20,17,15,.32);border-radius:999px;font-size:9.5px;letter-spacing:.06em;line-height:15px;vertical-align:1px">' + (lang === 'ar' ? 'عيّنة' : 'Sample') + '</span>' : '') + '</div>' +
           '<div class="card__name">' + esc(L(p, 'name')) + '</div>' +
         '</div>' +
         '<div class="card__price">' + priceHTML + '</div>' +
@@ -518,6 +529,7 @@
   function pageProduct(slug) {
     var p = bySlug(slug);
     if (!p) return pageNotFound();
+    var demo = !!p.demo;
     var idx = D.products.indexOf(p);
     var related = D.products.filter(function (x) {
       return x.slug !== p.slug && (x.category === p.category || x.featured);
@@ -547,11 +559,12 @@
           '<h1 class="pdp__title">' + esc(L(p, 'name')) + '</h1>' +
           '<div class="pdp__price price">' + priceHTML + '</div>' +
           '<p class="pdp__short">' + esc(L(p, 'short')) + '</p>' +
+          (demo ? '<p class="micro" style="margin-top:12px;color:var(--ink-soft);text-transform:none;letter-spacing:0">' + esc(lang === 'ar' ? 'قطعة عيّنة — الطلب عليها بالاستفسار على واتساب.' : 'Sample piece — enquire on WhatsApp.') + '</p>' : '') +
           '<div class="size-label"><span class="micro">' + esc(t('product.size')) + '</span><span class="micro" style="text-transform:none;letter-spacing:.02em">' + esc(t('product.fit')) + ': ' + esc(L(p, 'fit')) + '</span></div>' +
           '<div class="sizes" id="sizePick">' + sizesHTML + '</div>' +
           '<div class="size-hint" id="sizeHint"></div>' +
           '<div class="pdp__buy">' +
-            '<button class="btn btn--block" id="addBtn">' + esc(t('product.addToBag')) + '</button>' +
+            '<button class="btn btn--block" id="addBtn">' + esc(demo ? (lang === 'ar' ? 'اسأل عنه على واتساب' : 'Ask about it on WhatsApp') : t('product.addToBag')) + '</button>' +
           '</div>' +
           '<div class="pdp__assure">' +
             '<span>' + esc(t('product.freeShipping')) + '</span>' +
@@ -567,7 +580,7 @@
       '</div>' +
       '<div class="sticky-buy" id="stickyBuy">' +
         '<div class="sticky-buy__price">' + money(p.price) + '<small>' + esc(t('product.size')) + ': <span id="stickySize">—</span></small></div>' +
-        '<button class="btn" id="addBtnSticky">' + esc(t('product.addToBag')) + '</button>' +
+        '<button class="btn" id="addBtnSticky">' + esc(demo ? (lang === 'ar' ? 'اسأل عنه' : 'Ask') : t('product.addToBag')) + '</button>' +
       '</div>' +
       '<section class="related wrap">' +
         '<h2>' + esc(t('product.related')) + '</h2>' +
@@ -747,8 +760,8 @@
 
     if (path === '/') { html = pageHome(); }
     else if (path === '/collection') { html = pageCollection(r.params); title = t('collection.title') + ' — VAYRO'; }
-    else if (path.indexOf('/product/') === 0) {
-      var slug = path.replace('/product/', '');
+    else if (path.indexOf('/product/') === 0 || path === '/product') {
+      var slug = path === '/product' ? (r.params.get('slug') || '') : path.replace('/product/', '');
       var p = bySlug(slug);
       html = pageProduct(slug);
       if (p) title = L(p, 'name') + ' — VAYRO';
@@ -862,10 +875,19 @@
       }
       addToBag(slug, chosen);
     }
+    var product = bySlug(slug);
+    function ask() {
+      var nm = product ? L(product, 'name') : slug;
+      var text = lang === 'ar'
+        ? 'مرحبًا VAYRO، عايز أستفسر عن «' + nm + '»' + (chosen ? ' — مقاس ' + chosen : '')
+        : 'Hi VAYRO, I would like to ask about "' + nm + '"' + (chosen ? ' - size ' + chosen : '');
+      window.open(waLink(text), '_blank', 'noopener');
+    }
+    var isDemo = !!(product && product.demo);
     var a1 = document.getElementById('addBtn');
     var a2 = document.getElementById('addBtnSticky');
-    if (a1) a1.addEventListener('click', add);
-    if (a2) a2.addEventListener('click', add);
+    if (a1) a1.addEventListener('click', isDemo ? ask : add);
+    if (a2) a2.addEventListener('click', isDemo ? ask : add);
 
     var sticky = document.getElementById('stickyBuy');
     if (sticky) {
@@ -949,8 +971,81 @@
     document.querySelectorAll('[data-reveal]:not(.is-in)').forEach(function (el) { io.observe(el); });
   }
 
+  /* ---------------- live catalogue (Supabase) ---------------- */
+  function mapRow(r) {
+    if (!r || !r.slug) return null;
+    var sizes = Array.isArray(r.sizes) ? r.sizes : [];
+    var avail = [], out = [];
+    sizes.forEach(function (s) {
+      var name = typeof s === 'string' ? s : (s && s.size);
+      if (!name) return;
+      avail.push(name);
+      if (s && s.sold_out) out.push(name);
+    });
+    return {
+      slug: r.slug,
+      category: r.category || 'tees',
+      name_en: r.name_en || r.slug,
+      name_ar: r.name_ar || r.name_en || r.slug,
+      price: Number(r.price) || 0,
+      compareAt: (r.compare_at === null || r.compare_at === undefined || r.compare_at === '') ? null : Number(r.compare_at),
+      image: r.image_url || '',
+      imageAlt_en: r.image_alt_en || r.name_en || '',
+      imageAlt_ar: r.image_alt_ar || r.name_ar || '',
+      short_en: r.short_en || '',
+      short_ar: r.short_ar || '',
+      desc_en: r.desc_en || '',
+      desc_ar: r.desc_ar || '',
+      fit_en: r.fit_en || '',
+      fit_ar: r.fit_ar || '',
+      details_en: Array.isArray(r.details_en) ? r.details_en : [],
+      details_ar: Array.isArray(r.details_ar) ? r.details_ar : [],
+      fabric_en: r.fabric_en || '',
+      fabric_ar: r.fabric_ar || '',
+      sizes: avail,
+      soldOut: out,
+      featured: !!r.featured,
+      demo: !!r.demo,
+      isNew: r.badge === 'new'
+    };
+  }
+
+  function loadCatalogue() {
+    if (!SUPA.url || SUPA.url.indexOf('http') !== 0 || typeof fetch !== 'function') {
+      return Promise.resolve(null);
+    }
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, SUPA_TIMEOUT);
+    return fetch(SUPA.url + '/rest/v1/products?select=*&published=eq.true&order=sort_order.asc,created_at.asc', {
+      headers: { apikey: SUPA.anonKey, Authorization: 'Bearer ' + SUPA.anonKey },
+      cache: 'no-store',
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) {
+      clearTimeout(timer);
+      if (!r.ok) return null;
+      return r.json();
+    }).then(function (rows) {
+      if (!Array.isArray(rows) || !rows.length) return null;
+      var list = rows.map(mapRow).filter(function (x) { return x && x.image; });
+      return list.length ? list : null;
+    }).catch(function () { clearTimeout(timer); return null; });
+  }
+
   /* ---------------- boot ---------------- */
   applyLang();
   syncBagUI();
   render();
+
+  /* Paint from data.js first so the shop is never blank, then swap in the
+     live catalogue if Supabase answers. Any failure keeps the static data. */
+  try {
+    var liveTimer = setTimeout(function () { /* keep static */ }, LIVE_TIMEOUT);
+    loadCatalogue().then(function (list) {
+      clearTimeout(liveTimer);
+      if (!list || !list.length) return;
+      D.products = list;
+      applyLang();
+      render();
+    });
+  } catch (e) {}
 })();
