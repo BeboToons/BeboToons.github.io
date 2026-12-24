@@ -37,14 +37,15 @@
     try { return localStorage.getItem(LANG_KEY) || 'en'; } catch (e) { return 'en'; }
   })();
 
-  var bag = (function () {
+  function loadBag() {
     try {
       var raw = JSON.parse(localStorage.getItem(BAG_KEY) || '[]');
       return Array.isArray(raw) ? raw.filter(function (l) {
         return l && bySlug(l.slug) && typeof l.qty === 'number' && l.qty > 0;
       }) : [];
     } catch (e) { return []; }
-  })();
+  }
+  var bag = loadBag();
 
   /* ---------------- helpers ---------------- */
 
@@ -224,6 +225,7 @@
       else if (bySlug(file)) path = '/product/' + file;
       else path = '/' + file;
     }
+    else if (path.length > 1 && bySlug(path.slice(1))) path = '/product/' + path.slice(1);
     return { path: path, params: new URLSearchParams(location.search) };
   }
   function navigate(url, replace) {
@@ -250,7 +252,8 @@
     var href = a.getAttribute('href');
     if (!href || href.charAt(0) === '#' || /^(https?:|mailto:|tel:)/.test(href)) return;
     var target = new URL(href, location.href);
-    if (target.origin !== location.origin || target.pathname.indexOf('/vayro/') !== 0) return;
+    var base = location.pathname.indexOf('/vayro/') === 0 ? '/vayro/' : '/';
+    if (target.origin !== location.origin || target.pathname.indexOf(base) !== 0) return;
     e.preventDefault();
     closeDrawer();
     closeMenu();
@@ -813,7 +816,7 @@
       });
     }
 
-    if (path.indexOf('/product/') === 0) wireProduct();
+    if (path.indexOf('/product/') === 0 || path === '/product') wireProduct();
 
     if (path === '/order') wireOrder();
 
@@ -1044,6 +1047,7 @@
       clearTimeout(liveTimer);
       if (!list || !list.length) return;
       D.products = list;
+      bag = loadBag();
       applyLang();
       render();
     });
